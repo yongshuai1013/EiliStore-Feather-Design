@@ -24,7 +24,7 @@ struct MyAppsView: View {
                             .font(.subheadline).foregroundColor(.secondary)
                         Text("本機 UDID 已自動註冊")
                             .font(.caption).foregroundColor(.secondary)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+}
                 }
                 Section(header: header) {
                     ForEach(apps) { app in
@@ -46,7 +46,7 @@ struct MyAppsView: View {
                     }.frame(maxWidth: .infinity)
                 }
             }
-            .listStyle(.insetGrouped)
+            .listStyle(.plain)
             .navigationTitle("My Apps")
             .toolbar { ToolbarItem(placement: .navigationBarTrailing) { plusMenu } }
             .sheet(item: $signing) { app in

@@ -66,3 +66,5 @@
   無段標題、無橫幅；點標籤篩選，檢查更新結果改彈窗。
 - 分類標籤定版：全部／應用／遊戲（取代 Signed/Downloaded/來源標籤）。
 - 分類標籤：全部／發現／應用／遊戲；發現＝新上架，列上綠色「新上架」徽章。
+- 續簽 UI 照搬 SideStore 形狀：plain 全寬列（非 inset 卡片）、
+  Installed/Inactive 段頭＋Refresh All、Expires in＋tint 膠囊點按刷新。
