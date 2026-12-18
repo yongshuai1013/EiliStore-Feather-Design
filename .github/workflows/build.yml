@@ -23,6 +23,11 @@ jobs:
           echo "APP=$APP"
           test -n "$APP"
           /usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$APP/Info.plist"
+          EXE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")
+          echo "CFBundleExecutable=$EXE"
+          test -n "$EXE"
+          test -f "$APP/$EXE"
+          ls -lh "$APP/$EXE"
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -r EiliFeatherDesign.ipa Payload
