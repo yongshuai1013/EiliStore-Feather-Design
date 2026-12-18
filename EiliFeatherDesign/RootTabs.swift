@@ -32,7 +32,7 @@ struct LibraryView: View {
 
     var filtered: [MockApp] {
         apps.filter {
-            (scope == "全部" || $0.category == scope)
+            (scope == "全部" || (scope == "發現" && $0.isNew) || $0.category == scope)
             && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
                 || $0.bundle.localizedCaseInsensitiveContains(search)
                 || ($0.source ?? "").localizedCaseInsensitiveContains(search))
@@ -82,7 +82,7 @@ struct LibraryView: View {
     var scopePicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(["全部", "應用", "遊戲"], id: \.self) { tag in
+                ForEach(["全部", "發現", "應用", "遊戲"], id: \.self) { tag in
                     Button(tag) { scope = tag }
                         .font(.subheadline.bold()).lineLimit(1).fixedSize()
                         .padding(.horizontal, 14).padding(.vertical, 7)
@@ -117,6 +117,13 @@ struct LibraryView: View {
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 AppRow(app: app) { signing = app }
+                if app.isNew {
+                    Text("新上架").font(.caption.bold())
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 2)
+                        .background(Color.green).clipShape(Capsule())
+                        .padding(.leading, 71)
+                }
                 if let s = app.source {
                     Label(s, systemImage: "globe")
                         .font(.caption).foregroundColor(.secondary)
