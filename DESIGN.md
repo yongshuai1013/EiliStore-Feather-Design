@@ -62,3 +62,5 @@
   Refresh All 文字鈕、列＝圖標 60＋名稱＋Sideloaded 副標＋
   「Expires in」＋tint 膠囊（min 77×35、`N DAYS`，點膠囊刷新該 App）、
   Inactive 段＋ACTIVATE；Eili 形狀保留更新橫幅與 App ID 剩餘頁尾。
+- 資源庫搜尋列下只顯示分類標籤（All/Signed/Downloaded＋各軟體源），
+  無段標題、無橫幅；點標籤篩選，檢查更新結果改彈窗。

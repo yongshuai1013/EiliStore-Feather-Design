@@ -32,7 +32,9 @@ struct LibraryView: View {
 
     var filtered: [MockApp] {
         apps.filter {
-            (scope == "All" || (scope == "Signed") == ($0.days != nil))
+            (scope == "All" || (scope == "Signed" && $0.days != nil)
+                || (scope == "Downloaded" && $0.days == nil)
+                || $0.source == scope)
             && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
                 || $0.bundle.localizedCaseInsensitiveContains(search)
                 || ($0.source ?? "").localizedCaseInsensitiveContains(search))
@@ -43,10 +45,6 @@ struct LibraryView: View {
     var body: some View {
         NavigationView {
             List(selection: $selection) {
-                if let note = updateNote {
-                    Section { Label(note, systemImage: "checkmark.circle")
-                        .font(.subheadline).foregroundColor(.secondary) }
-                }
                 if filtered.isEmpty {
                     Section {
                         VStack(spacing: 8) {
@@ -58,17 +56,10 @@ struct LibraryView: View {
                                 .font(.subheadline).foregroundColor(.secondary)
                         }.frame(maxWidth: .infinity).padding(.vertical, 24)
                     }
-                }
-                if scope != "Downloaded" && !signed.isEmpty {
-                    Section(header: NBHeader(title: "Signed", count: signed.count)) {
-                        ForEach(signed) { app in row(app) }
-                            .onDelete { delete(signed, $0) }
-                    }
-                }
-                if scope != "Signed" && !downloaded.isEmpty {
-                    Section(header: NBHeader(title: "Downloaded", count: downloaded.count)) {
-                        ForEach(downloaded) { app in row(app) }
-                            .onDelete { delete(downloaded, $0) }
+                } else {
+                    Section {
+                        ForEach(filtered) { app in row(app) }
+                            .onDelete { delete(filtered, $0) }
                     }
                 }
             }
@@ -82,14 +73,29 @@ struct LibraryView: View {
             }
             .sheet(item: $installing) { InstallPreviewView(app: $0) }
             .sheet(item: $info) { AppInfoView(app: $0) }
+            .alert("檢查更新", isPresented: Binding(
+                get: { updateNote != nil },
+                set: { if !$0 { updateNote = nil } })) {
+                Button("好") { updateNote = nil }
+            } message: { Text(updateNote ?? "") }
         }.navigationViewStyle(.stack)
     }
+    // Under the search bar: category tags only, nothing else.
     var scopePicker: some View {
-        Picker("Scope", selection: $scope) {
-            Text("All").tag("All"); Text("Signed").tag("Signed")
-            Text("Downloaded").tag("Downloaded")
-        }.pickerStyle(.segmented)
-            .padding(.horizontal).padding(.vertical, 6)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(["All", "Signed", "Downloaded",
+                         "AltStore", "SideStore", "Feather"], id: \.self) { tag in
+                    Button(tag) { scope = tag }
+                        .font(.subheadline.bold()).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 14).padding(.vertical, 7)
+                        .foregroundColor(scope == tag ? .white : .primary)
+                        .background(scope == tag ? Color.accentColor
+                                    : Color.secondary.opacity(0.18))
+                        .clipShape(Capsule())
+                }
+            }.padding(.horizontal)
+        }.padding(.vertical, 6)
             .background(Color(UIColor.systemGroupedBackground))
     }
     @ToolbarContentBuilder var toolbar: some ToolbarContent {
