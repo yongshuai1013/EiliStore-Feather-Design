@@ -1,0 +1,24 @@
+name: EiliFeatherDesign
+options:
+  bundleIdPrefix: com.eili
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  EiliFeatherDesign:
+    type: application
+    platform: iOS
+    sources:
+      - EiliFeatherDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eili.featherdesign
+        PRODUCT_NAME: EiliFeatherDesign
+        INFOPLIST_FILE: EiliFeatherDesign/Info.plist
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconTeal AppIconGreen AppIconOrange AppIconPink AppIconPurple
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
+        CODE_SIGNING_ALLOWED: NO

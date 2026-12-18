@@ -1,0 +1,697 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EiliStore — Feather 形狀原型</title><style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--accent:#848ef9;--bg:#000;--cell:#1c1c1e;--sep:rgba(84,84,88,.65);
+--txt:#fff;--mut:rgba(235,235,245,.6);--fill:rgba(118,118,128,.24);
+--qfill:rgba(118,118,128,.24);--bar:rgba(22,22,24,.92);--menu:#2c2c2e;
+--grn:#30d158;--red:#ff453a}
+body.light{--bg:#f2f2f7;--cell:#fff;--sep:rgba(60,60,67,.18);--txt:#000;
+--mut:rgba(60,60,67,.6);--fill:rgba(118,118,128,.12);--qfill:rgba(118,118,128,.16);
+--bar:rgba(249,249,249,.94);--menu:#fff}
+body{background:#111;color:var(--txt);display:flex;justify-content:center;
+font:17px -apple-system,"SF Pro Text","PingFang TC","Noto Sans TC",sans-serif}
+.phone{width:100%;max-width:430px;min-height:100dvh;background:var(--bg);
+position:relative;padding-bottom:96px;overflow-x:hidden}
+.status{display:flex;justify-content:space-between;padding:14px 26px 2px;
+font-size:15px;font-weight:600}
+.page{display:none}.page.on{display:block}
+.nav{display:flex;align-items:flex-end;justify-content:space-between;
+padding:6px 16px 4px;min-height:52px}
+.nav h1{font-size:34px;font-weight:700;letter-spacing:.3px;line-height:1.15}
+.tools{display:flex;align-items:center;gap:22px;padding-bottom:6px}
+.tbtn{background:none;border:0;color:var(--accent);font-size:17px;cursor:pointer;
+display:grid;place-items:center;padding:2px}
+.tbtn svg{width:23px;height:23px}
+.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+.search{margin:6px 16px 0;background:var(--fill);border-radius:10px;height:36px;
+display:flex;align-items:center;gap:6px;padding:0 9px;color:var(--mut);font-size:17px}
+.search svg{width:16px;height:16px;flex:0 0 16px}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--txt);font:inherit}
+.search input::placeholder{color:var(--mut)}
+.scope{margin:10px 16px 2px;background:var(--fill);border-radius:9px;padding:2px;
+display:flex}.scope button{flex:1;border:0;background:none;color:var(--txt);
+font-size:13px;padding:5px 0;border-radius:7px;cursor:pointer}
+.scope button.on{background:#636366;font-weight:600}
+body.light .scope button.on{background:#fff;box-shadow:0 1px 4px #0003}
+</style></head><body><div class="phone">
+<style>
+.nbsec{display:flex;align-items:center;justify-content:space-between;
+padding:26px 20px 9px 20px}
+.nbsec h2{font-size:22px;font-weight:700}
+.nbsec .count{font-size:12px;color:var(--mut);background:var(--qfill);
+border-radius:999px;padding:4px 9px}
+.list{margin:0 16px;background:var(--cell);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:18px;padding:8px 16px;min-height:73px;
+position:relative;cursor:pointer;background:none;border:0;width:100%;
+color:var(--txt);text-align:left;font:inherit}
+.row+.row:before{content:"";position:absolute;top:0;left:91px;right:0;
+height:.5px;background:var(--sep)}
+.list.plain .row{min-height:44px;padding:11px 16px;gap:14px}
+.list.plain .row+.row:before{left:54px}
+.list.plain .row.noicon+.row:before,.list.plain .row+.row.noicon:before{left:16px}
+.ico{width:57px;height:57px;border-radius:13.3px;flex:0 0 57px;display:grid;
+place-items:center;font-size:23px;font-weight:700;color:#fff;position:relative;
+box-shadow:inset 0 0 0 .5px rgba(255,255,255,.15)}
+.ico .badge{position:absolute;left:-5px;bottom:-5px;width:20px;height:20px;
+border-radius:50%;border:2px solid var(--cell);display:grid;place-items:center;
+font-size:10px;font-weight:700}
+.meta{flex:1;min-width:0}
+.name{font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;
+text-overflow:ellipsis}
+.sub{color:var(--mut);font-size:15px;line-height:1.3;white-space:nowrap;
+overflow:hidden;text-overflow:ellipsis}
+.desc{color:var(--mut);font-size:15px;line-height:1.35;display:none;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+body:not(.bigdesc) .desc{display:none}
+.pill{border:0;border-radius:999px;padding:6px 12px;font-size:17px;font-weight:700;
+color:#fff;white-space:nowrap;cursor:pointer;font-family:inherit}
+.pill.g{background:rgba(48,209,88,.85)}.pill.r{background:rgba(255,69,58,.85)}
+.pill.q{background:var(--qfill);color:var(--accent)}
+.chev{color:rgba(235,235,245,.3);font-size:20px;font-weight:600}
+body.light .chev{color:rgba(60,60,67,.3)}
+.lab{flex:1;display:flex;align-items:center;gap:14px;min-width:0}
+.lab svg{width:24px;height:24px;color:var(--accent);flex:0 0 24px}
+.val{color:var(--mut);font-size:17px;white-space:nowrap}
+.footer{color:var(--mut);font-size:13px;line-height:1.45;padding:7px 20px 0}
+.selc{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mut);
+display:none;place-items:center;color:#fff;flex:0 0 26px;font-size:15px}
+.editing .selc{display:grid}.selc.on{background:var(--accent);border-color:var(--accent)}
+.editing .pill{display:none}
+</style>
+<style>
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;
+max-width:430px;background:var(--bar);backdrop-filter:blur(20px);
+border-top:.5px solid var(--sep);display:flex;z-index:20;
+padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+.tab{flex:1;background:none;border:0;color:#8e8e93;font-size:10px;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0}
+.tab svg{width:26px;height:26px}.tab.on{color:var(--accent)}
+.menu{position:absolute;top:104px;right:16px;background:var(--menu);border-radius:14px;
+min-width:258px;box-shadow:0 14px 44px rgba(0,0,0,.55);display:none;z-index:60;
+overflow:hidden}
+.menu.on{display:block}
+.menu button{display:flex;justify-content:space-between;align-items:center;gap:20px;
+width:100%;background:none;border:0;color:var(--txt);padding:13px 16px;
+font-size:17px;cursor:pointer;text-align:left}
+.menu button+button{border-top:.5px solid var(--sep)}
+.menu button svg{width:20px;height:20px;color:var(--txt)}
+.menu button.danger{color:var(--red)}.menu button.danger svg{color:var(--red)}
+.push{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;
+max-width:430px;background:var(--bg);z-index:40;display:none;overflow:auto;
+padding-bottom:44px}
+.push.on{display:block}
+.pnav{display:flex;align-items:center;justify-content:space-between;
+padding:12px 16px 6px;position:relative;min-height:48px}
+.back{background:none;border:0;color:var(--accent);font-size:17px;cursor:pointer;
+display:flex;align-items:center;gap:2px;padding:4px 0;z-index:1}
+.back svg{width:20px;height:20px}
+.ptitle{position:absolute;left:0;right:0;text-align:center;font-weight:600;
+font-size:17px;pointer-events:none}
+.bigtitle{font-size:34px;font-weight:700;padding:2px 16px 4px}
+.sheetwrap{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:none}
+.sheetwrap.on{display:block}
+.sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:100%;
+max-width:430px;max-height:92dvh;overflow:auto;background:var(--bg);
+border-radius:12px 12px 0 0;padding-bottom:36px}
+.grab{width:36px;height:5px;border-radius:99px;background:#48484a;margin:7px auto 2px}
+.sw{width:51px;height:31px;border-radius:999px;background:#39393d;border:0;
+position:relative;cursor:pointer;flex:0 0 51px}
+body.light .sw{background:#e9e9ea}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;
+border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 6px #0004}
+.sw.on{background:var(--grn)}.sw.on:after{left:22px}
+.btn{display:block;width:calc(100% - 32px);margin:18px 16px 0;background:var(--accent);
+color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:600;
+cursor:pointer}
+.bar{height:6px;background:var(--qfill);border-radius:99px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;width:62%;background:var(--accent);border-radius:99px}
+</style>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="i-plus" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></g>
+<g id="i-refresh" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></g>
+<g id="i-search" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></g>
+<g id="i-chevl" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m14.5 5-7 7 7 7"/></g>
+<g id="i-globe" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></g>
+<g id="i-grid" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/></g>
+<g id="i-apps" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M4 16V7a3 3 0 0 1 3-3h9"/></g>
+<g id="i-gears" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.8v2.4M9 12.8v2.4M2.8 9h2.4M12.8 9h2.4M4.6 4.6l1.7 1.7M11.7 11.7l1.7 1.7M13.4 4.6l-1.7 1.7M6.3 11.7l-1.7 1.7"/><circle cx="17" cy="17" r="2.4"/><path d="M17 12.4v1.8M17 19.8v1.8M12.4 17h1.8M19.8 17h1.8"/></g>
+<g id="i-folder" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></g>
+<g id="i-pen" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20c4 0 5-1 6-4l7.5-7.5a2.1 2.1 0 0 0-3-3L7 13c-3 1-3 3-3 7Z"/><path d="m13.5 6.5 3 3"/></g>
+<g id="i-dl" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 20h14"/></g>
+<g id="i-trash" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></g>
+<g id="i-info" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5" stroke-linecap="round"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></g>
+<g id="i-export" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></g>
+</defs></svg>
+<div class="status"><span>00:16</span><span>5G ▰ 85%</span></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="i-brush" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M14 4l6 6-8.5 8.5a2.1 2.1 0 0 1-3-3Z"/><path d="M8.5 15.5C6 15 4 17 4 20c3 0 5-2 4.5-4.5Z"/></g>
+<g id="i-appbadge" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="7" width="13" height="13" rx="3"/><circle cx="18" cy="6" r="3.4" fill="currentColor" stroke="none"/></g>
+<g id="i-seal" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="10" r="6.5"/><path d="m9.3 10 2 2 3.6-3.8M8.5 15.5 7 21l5-2.4L17 21l-1.5-5.5"/></g>
+<g id="i-archive" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="5" width="17" height="4.5" rx="1"/><path d="M5.5 9.5V19a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5M10 13.5h4" stroke-linecap="round"/></g>
+<g id="i-compass" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></g>
+<g id="i-person" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></g>
+<g id="i-cpu" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 7V4M14 7V4M10 20v-3M14 20v-3M7 10H4M7 14H4M20 10h-3M20 14h-3"/></g>
+<g id="i-link" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></g>
+<g id="i-sliders" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></g>
+<g id="i-check" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></g>
+<g id="i-sort" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 5v13m0 0-3-3m3 3 3-3M17 19V6m0 0-3 3m3-3 3 3"/></g>
+<g id="i-doc" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h7l4 4v14H7Z"/><path d="M14 3v4h4"/></g>
+<g id="i-key" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></g>
+</defs></svg>
+<!-- Sources：Feather SourcesView -->
+<section class="page" id="p-sources">
+<div class="nav"><h1>軟體源</h1><div class="tools">
+<button class="tbtn" aria-label="新增來源" onclick="openSheet('add-source')">
+<svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button></div></div>
+<div class="search"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+<input placeholder="搜尋" oninput="filterRows(this,'p-sources')"></div>
+<div style="height:14px"></div>
+<div class="list"><button class="row" onclick="openPush('source-apps','全部軟體源')">
+<span class="ico" style="background:linear-gradient(145deg,#5e5ce6,#64d2ff)">◎</span>
+<span class="meta"><span class="name">全部軟體源</span><br>
+<span class="sub">查看所有來源的 App</span></span><span class="chev">›</span>
+</button></div>
+<div class="nbsec"><h2>軟體源</h2><span class="count">3</span></div>
+<div class="list" id="sourceRows">
+<button class="row" onclick="openPush('source-apps','Eili 官方源')">
+<span class="ico" style="background:#5e5ce6">E</span>
+<span class="meta"><span class="name">Eili 官方源</span><br>
+<span class="sub">https://example.com/eili/apps.json</span></span>
+<span class="chev">›</span></button>
+<button class="row" onclick="openPush('source-apps','SideStore 社群源')">
+<span class="ico" style="background:#0a84ff">S</span>
+<span class="meta"><span class="name">SideStore 社群源</span><br>
+<span class="sub">https://community-apps.sidestore.io/sidecommunity.json</span></span>
+<span class="chev">›</span></button>
+<button class="row" onclick="openPush('source-apps','Feather 精選')">
+<span class="ico" style="background:#848ef9">F</span>
+<span class="meta"><span class="name">Feather 精選</span><br>
+<span class="sub">https://raw.githubusercontent.com/claration/Feather/main/app-repo.json</span></span>
+<span class="chev">›</span></button>
+</div></section>
+<!-- Library：Feather LibraryView -->
+<section class="page on" id="p-library">
+<div class="nav"><button class="tbtn" id="editBtn" onclick="toggleEdit()">編輯</button>
+<div class="tools">
+<button class="tbtn" id="updBtn" aria-label="檢查更新" onclick="checkUpdates(this)">
+<svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+<button class="tbtn" aria-label="匯入" onclick="toggleMenu('libMenu')">
+<svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button></div></div>
+<div style="padding:0 16px"><h1 style="font-size:34px;font-weight:700">資源庫</h1></div>
+<div class="menu" id="libMenu">
+<button onclick="hideMenus();directSign('Winston')">從檔案匯入
+<svg viewBox="0 0 24 24"><use href="#i-folder"/></svg></button>
+<button onclick="hideMenus();directSign('Winston')">從 URL 匯入
+<svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></button></div>
+<div class="search"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+<input placeholder="搜尋" oninput="filterRows(this,'p-library')"></div>
+<div class="scope" id="libScope">
+<button class="on" onclick="setScope('all',this)">全部</button>
+<button onclick="setScope('signed',this)">Signed</button>
+<button onclick="setScope('imported',this)">Imported</button></div>
+<div id="signedSec">
+<div class="nbsec"><h2>Signed</h2><span class="count">5</span></div>
+<div class="list">
+<button class="row app" onclick="rowTap(this,'StikNES')">
+<span class="selc">✓</span><span class="ico" style="background:#64d2ff">S</span>
+<span class="meta"><span class="name">StikNES</span><br>
+<span class="sub">5.2 • com.stik.StikNES</span></span>
+<span class="pill r" onclick="event.stopPropagation();directSign('StikNES')">1 天</span></button>
+<button class="row app" onclick="rowTap(this,'LiveContainer')">
+<span class="selc">✓</span><span class="ico" style="background:#0a84ff">▦</span>
+<span class="meta"><span class="name">LiveContainer</span><br>
+<span class="sub">2.1.1 • com.kdt.livecontainer</span></span>
+<span class="pill g" onclick="event.stopPropagation();directSign('LiveContainer')">6 天</span></button>
+
+<button class="row app" onclick="rowTap(this,'iTorrent')">
+<span class="selc">✓</span><span class="ico" style="background:#ff9f0a">T</span>
+<span class="meta"><span class="name">iTorrent</span><br>
+<span class="sub">2.0.14 • com.xitrix.iTorrent2</span></span>
+<span class="pill g" onclick="event.stopPropagation();directSign('iTorrent')">6 天</span></button>
+<button class="row app" onclick="rowTap(this,'EiliStore')">
+<span class="selc">✓</span><span class="ico" style="background:#848ef9">EL</span>
+<span class="meta"><span class="name">EiliStore</span><br>
+<span class="sub">1.0 • com.eili.eilistore</span></span>
+<span class="pill g" onclick="event.stopPropagation();directSign('EiliStore')">6 天</span></button>
+<button class="row app" onclick="rowTap(this,'Aidoku')">
+<span class="selc">✓</span><span class="ico" style="background:#ff375f">讀</span>
+<span class="meta"><span class="name">Aidoku</span><br>
+<span class="sub">0.6.9 • xyz.skitty.Aidoku</span></span>
+<span class="pill g" onclick="event.stopPropagation();directSign('Aidoku')">5 天</span></button>
+</div></div>
+<div id="importedSec">
+<div class="nbsec"><h2>Imported</h2><span class="count">2</span></div>
+<div class="list">
+<button class="row app" onclick="rowTap(this,'Winston')">
+<span class="selc">✓</span><span class="ico" style="background:#48484a">W</span>
+<span class="meta"><span class="name">Winston</span><br>
+<span class="sub">1.1.5 • lo.cafe.winston</span></span>
+<span class="pill q" onclick="event.stopPropagation();directSign('Winston')">Sign</span></button>
+<button class="row app" onclick="rowTap(this,'AltStore')">
+<span class="selc">✓</span><span class="ico" style="background:#30b0c7">A</span>
+<span class="meta"><span class="name">AltStore</span><br>
+<span class="sub">2.0 • com.rileytestut.AltStore</span></span>
+<span class="pill q" onclick="event.stopPropagation();directSign('AltStore')">Sign</span></button>
+</div></div></section>
+<!-- My Apps：SideStore 形狀，Feather 列元件 -->
+<section class="page" id="p-myapps">
+<div class="nav"><h1>My Apps</h1><div class="tools">
+<button class="tbtn" aria-label="新增" onclick="toggleMenu('myMenu')">
+<svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button></div></div>
+<div class="menu" id="myMenu">
+<button onclick="hideMenus();directSign('匯入的 IPA')">匯入 IPA 直接簽名安裝
+<svg viewBox="0 0 24 24"><use href="#i-folder"/></svg></button>
+<button onclick="hideMenus();openPush('refresh-id','選擇刷新 App ID')">選擇刷新 App ID
+<svg viewBox="0 0 24 24"><use href="#i-refresh"/></svg></button>
+<button onclick="hideMenus()">匯入圖示
+<svg viewBox="0 0 24 24"><use href="#i-appbadge"/></svg></button></div>
+<div class="search"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg>
+<input placeholder="搜尋" oninput="filterRows(this,'p-myapps')"></div>
+<div style="height:14px"></div>
+<div class="list plain">
+<button class="row" onclick="openPush('account','帳號')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-person"/></svg>
+<span>yiaoabb@gmail.com</span></span>
+<span class="val">UDID 已註冊</span><span class="chev">›</span></button></div>
+<div class="nbsec"><h2>已安裝</h2><span class="count">3</span></div>
+<div class="list">
+<button class="row app" onclick="appMenu('EiliStore')">
+<span class="ico" style="background:#848ef9">EL</span>
+<span class="meta"><span class="name">EiliStore</span><br>
+<span class="sub">1.0 • 還有 6 天</span></span><span class="pill g">6 天</span></button>
+<button class="row app" onclick="appMenu('StikNES')">
+<span class="ico" style="background:#64d2ff">S</span>
+<span class="meta"><span class="name">StikNES</span><br>
+<span class="sub">5.2 • 還有 1 天</span></span><span class="pill r">1 天</span></button>
+<button class="row app" onclick="appMenu('LiveContainer')">
+<span class="ico" style="background:#0a84ff">▦</span>
+<span class="meta"><span class="name">LiveContainer</span><br>
+<span class="sub">2.1.1 • 還有 6 天</span></span><span class="pill g">6 天</span></button>
+</div>
+<button class="btn" onclick="openSheet('refreshing')">全部刷新</button>
+<p class="footer" style="text-align:center">刷新只換 provisioning profile，不重新簽名、不重新安裝。</p>
+</section>
+<!-- Settings：Feather SettingsView Form 順序 -->
+<section class="page" id="p-settings">
+<div class="nav"><h1>設定</h1></div>
+<div style="height:10px"></div>
+<div class="list plain">
+<button class="row" onclick="openPush('about','關於 EiliStore')">
+<span class="lab"><span class="ico" style="width:29px;height:29px;flex-basis:29px;
+border-radius:6.8px;font-size:11px;background:#848ef9">EL</span>
+<span>關於 EiliStore</span></span><span class="chev">›</span></button>
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-compass"/></svg><span>提交回饋</span></span></button>
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-compass"/></svg><span>GitHub 倉庫</span></span></button>
+</div>
+<p class="footer">App 有任何問題，請經 GitHub 倉庫回報，並附上詳細資訊。</p>
+<div style="height:22px"></div>
+<div class="list plain">
+<button class="row" onclick="openPush('appearance','外觀')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-brush"/></svg>
+<span>外觀</span></span><span class="val" id="themeVal">Default</span>
+<span class="chev">›</span></button>
+<button class="row" onclick="openPush('icons','APP 圖標')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-appbadge"/></svg>
+<span>APP 圖標</span></span><span class="val" id="iconVal">EL 藍紫</span>
+<span class="chev">›</span></button>
+</div>
+<div class="nbsec"><h2>帳號</h2></div>
+<div class="list plain">
+<button class="row" onclick="openPush('account','帳號')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-person"/></svg>
+<span>yiaoabb@gmail.com</span></span><span class="pill g" style="font-size:15px">已登入</span></button>
+<button class="row" onclick="openPush('account','帳號')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-key"/></svg>
+<span>登入伺服器</span></span><span class="val">#18 私有（自建）</span>
+<span class="chev">›</span></button>
+</div>
+<p class="footer">登入成功後自動註冊本機 UDID。Session 到期只能重新登入。</p>
+<div class="nbsec"><h2>證書</h2></div>
+<div class="list plain">
+<button class="row" onclick="openPush('certs','證書')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-seal"/></svg>
+<span>Apple Development</span></span><span class="pill g" style="font-size:15px">364 天</span></button>
+<button class="row" onclick="openPush('certs','證書')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-seal"/></svg>
+<span>證書</span></span><span class="chev">›</span></button>
+</div>
+<p class="footer">加入與管理簽名 App 用的證書。無撤銷入口，撞上限停步明示。</p>
+<div class="nbsec"><h2>功能</h2></div>
+<div class="list plain">
+<button class="row" onclick="openPush('anisette','Anisette')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-cpu"/></svg>
+<span>Anisette</span></span><span class="val" id="adiVal2">Android ADI</span>
+<span class="chev">›</span></button>
+<button class="row" onclick="openPush('pairing','安裝與配對')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-dl"/></svg>
+<span>安裝與配對</span></span><span class="val" style="color:var(--grn)">Reachable</span>
+<span class="chev">›</span></button>
+<button class="row" onclick="openPush('advanced','進階設定')">
+<span class="lab"><svg viewBox="0 0 24 24"><use href="#i-sliders"/></svg>
+<span>進階設定</span></span><span class="chev">›</span></button>
+</div>
+<p class="footer">設定 App 的安裝方式、Anisette 後端與進階選項。</p>
+<div class="nbsec"><h2>其他</h2></div>
+<div class="list plain">
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-folder"/></svg><span>打開文件</span></span></button>
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-folder"/></svg><span>打開封存檔</span></span></button>
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-folder"/></svg><span>打開證書</span></span></button>
+<button class="row"><span class="lab">
+<svg viewBox="0 0 24 24"><use href="#i-doc"/></svg><span>日誌</span></span>
+<span class="chev">›</span></button>
+</div>
+<p class="footer">App 的檔案都在文件目錄裡，這裡是快速連結。</p>
+<div style="height:22px"></div>
+<div class="list plain">
+<button class="row"><span class="lab" style="color:var(--red)">
+<svg viewBox="0 0 24 24" style="color:var(--red)"><use href="#i-trash"/></svg>
+<span>重置</span></span><span class="chev">›</span></button>
+</div>
+<p class="footer">重置 App 的軟體源、證書、App 與一般內容。</p>
+</section>
+<!-- Tab bar：Feather TabEnum 圖標 -->
+<nav class="tabbar">
+<button class="tab" onclick="go('sources',this)">
+<svg viewBox="0 0 24 24"><use href="#i-globe"/></svg>軟體源</button>
+<button class="tab on" onclick="go('library',this)">
+<svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>資源庫</button>
+<button class="tab" onclick="go('myapps',this)">
+<svg viewBox="0 0 24 24"><use href="#i-apps"/></svg>My Apps</button>
+<button class="tab" onclick="go('settings',this)">
+<svg viewBox="0 0 24 24"><use href="#i-gears"/></svg>設定</button>
+</nav>
+<div class="push" id="push"><div class="pnav">
+<button class="back" onclick="closePush()">
+<svg viewBox="0 0 24 24"><use href="#i-chevl"/></svg><span id="backLab">返回</span></button>
+<div class="ptitle" id="pushTitle"></div><span style="width:60px"></span></div>
+<div id="pushBody"></div></div>
+<div class="sheetwrap" id="sheetWrap" onclick="if(event.target===this)closeSheet()">
+<div class="sheet"><div class="grab"></div><div id="sheetBody"></div></div></div>
+</div>
+<style>
+.tints{display:flex;gap:10px;overflow-x:auto;padding:14px 16px;scrollbar-width:none}
+.tints::-webkit-scrollbar{display:none}
+.tint{flex:0 0 76px;background:none;border:0;color:var(--txt);cursor:pointer;
+display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;
+padding:10px 4px;border-radius:12px}
+.tint i{width:44px;height:44px;border-radius:50%;display:block}
+.tint.on{box-shadow:inset 0 0 0 2px var(--accent)}
+.news{display:flex;gap:12px;overflow-x:auto;padding:14px 16px 4px;scrollbar-width:none}
+.news::-webkit-scrollbar{display:none}
+.newscard{flex:0 0 270px;height:150px;border-radius:14px;padding:16px;color:#fff;
+display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;border:0;
+text-align:left;font:inherit}
+.newscard b{font-size:20px}.newscard span{opacity:.85;font-size:15px}
+.field{width:100%;background:none;border:0;outline:0;color:var(--txt);
+font:inherit;padding:2px 0}.field::placeholder{color:var(--mut)}
+.centerico{display:grid;place-items:center;padding:22px 0 8px}
+.centerico .ico{width:100px;height:100px;flex-basis:100px;border-radius:23px;font-size:40px}
+.centername{text-align:center;font-size:22px;font-weight:700}
+.centersub{text-align:center;color:var(--mut);font-size:15px;margin-top:3px}
+.step{display:flex;align-items:center;gap:14px}
+.step .dot{width:26px;height:26px;border-radius:50%;background:var(--qfill);
+display:grid;place-items:center;color:var(--mut);font-size:14px;flex:0 0 26px}
+.step.done .dot{background:var(--grn);color:#fff}
+.step.now .dot{background:var(--accent);color:#fff}
+input[type=color]{width:34px;height:34px;border:0;background:none;padding:0;cursor:pointer}
+</style>
+<script>
+const $=id=>document.getElementById(id);
+const ic=n=>`<svg viewBox="0 0 24 24"><use href="#i-${n}"/></svg>`;
+let curTab='library',afc=false,onDevice=true,adi='Android ADI';
+function go(p,el){curTab=p;document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+$('p-'+p).classList.add('on');document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+el.classList.add('on');hideMenus();scrollTo(0,0)}
+function toggleMenu(id){const m=$(id),was=m.classList.contains('on');hideMenus();
+if(!was)m.classList.add('on')}
+function hideMenus(){document.querySelectorAll('.menu').forEach(x=>x.classList.remove('on'))}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu,.tbtn'))hideMenus()});
+function filterRows(inp,page){const q=inp.value.trim().toLowerCase();
+document.querySelectorAll('#'+page+' .row').forEach(r=>{
+r.style.display=!q||r.textContent.toLowerCase().includes(q)?'':'none'})}
+function setScope(s,el){document.querySelectorAll('#libScope button')
+.forEach(x=>x.classList.remove('on'));el.classList.add('on');
+$('signedSec').style.display=s==='imported'?'none':'';
+$('importedSec').style.display=s==='signed'?'none':''}
+let editing=false;
+function toggleEdit(){editing=!editing;$('p-library').classList.toggle('editing',editing);
+$('editBtn').textContent=editing?'完成':'編輯'}
+function rowTap(row,name){if(editing){row.querySelector('.selc').classList.toggle('on');return}
+openSheet('app-info',name)}
+function checkUpdates(btn){btn.classList.add('spin');
+setTimeout(()=>btn.classList.remove('spin'),1200)}
+</script>
+<script>
+const srow=(icon,lab,val='',act='',chev=true)=>`<button class="row" ${act?`onclick="${act}"`:''}>
+<span class="lab">${icon?ic(icon):''}<span>${lab}</span></span>
+${val?`<span class="val">${val}</span>`:''}${chev?'<span class="chev">›</span>':''}</button>`;
+const vrow=(lab,val)=>`<div class="row noicon" style="cursor:default">
+<span class="lab"><span>${lab}</span></span><span class="val">${val}</span></div>`;
+const sec=(t,count='')=>`<div class="nbsec"><h2>${t}</h2>${count!==''?`<span class="count">${count}</span>`:''}</div>`;
+const foot=t=>`<p class="footer">${t}</p>`;
+function appRow(name,ver,desc,bg,letter,badge=''){
+return `<button class="row app" onclick="openSheet('app-info','${name}')">
+<span class="ico" style="background:${bg}">${letter}
+${badge?`<span class="badge" style="background:${badge}">E</span>`:''}</span>
+<span class="meta"><span class="name">${name}</span><br>
+<span class="sub">${ver}</span><span class="desc">${desc}</span></span>
+<span class="pill q" onclick="event.stopPropagation();directSign('${name}')">取得</span></button>`}
+const PUSH={
+'source-apps':title=>`
+<div class="nav" style="padding-top:0"><h1 style="font-size:28px">${title}</h1>
+<div class="tools"><button class="tbtn" onclick="toggleMenu('sortMenu')">${ic('sort')}</button></div></div>
+<div class="menu" id="sortMenu" style="top:96px">
+<button>預設 ${ic('check')}</button><button>名稱</button><button>日期</button></div>
+<div class="search">${ic('search')}<input placeholder="搜尋"
+oninput="filterRows(this,'push')"></div>
+<div class="news">
+<button class="newscard" style="background:linear-gradient(140deg,#5e5ce6,#64d2ff)">
+<b>EiliStore 更新</b><span>Feather 形狀完整 UI</span></button>
+<button class="newscard" style="background:linear-gradient(140deg,#ff375f,#ff9f0a)">
+<b>精選 App</b><span>本週推薦</span></button></div>
+${sec('App','4')}<div class="list">
+${appRow('EiliStore','1.0 • 工具','個人側載 App，刷新只換 profile。','#848ef9','EL','#5e5ce6')}
+${appRow('LiveContainer','2.1.1 • 工具','在容器裡跑其他 App。','#0a84ff','▦','#5e5ce6')}
+${appRow('Aidoku','0.6.9 • 閱讀','漫畫閱讀器。','#ff375f','讀','#5e5ce6')}
+${appRow('iTorrent','2.0.14 • 工具','種子下載工具。','#ff9f0a','T','#5e5ce6')}
+</div>`,
+'account':()=>`<div class="bigtitle">帳號</div><div style="height:10px"></div>
+<div class="list plain">
+${vrow('Apple ID','yiaoabb@gmail.com')}
+${vrow('團隊','ABPWV4MYHV')}
+${vrow('登入伺服器','#18 私有（自建）')}
+${vrow('登入所用 ADI 後端',adi)}
+${vrow('本機 UDID','<span style="color:var(--grn)">已自動註冊</span>')}
+</div>${foot('註冊裝置 UDID 在登入之後自動完成，不用手動跑。Session 到期只能重新登入。')}
+<div style="height:22px"></div>
+<div class="list plain"><button class="row noicon">
+<span class="lab" style="color:var(--red)"><span>登出</span></span></button></div>`,
+'certs':()=>`<div class="bigtitle">證書</div>
+${sec('目前證書')}<div class="list plain">
+<button class="row"><span class="lab">${ic('seal')}<span>Apple Development</span></span>
+<span class="pill g" style="font-size:15px">364 天</span></button></div>
+${sec('App ID','3')}<div class="list plain">
+${vrow('com.eili.eilistore','6 天')}${vrow('com.stik.StikNES','1 天')}
+${vrow('com.kdt.livecontainer','6 天')}</div>
+${sec('裝置','1')}<div class="list plain">
+${vrow('iPhone 7','<span style="color:var(--grn)">已註冊</span>')}</div>
+${sec('Profile','3')}<div class="list plain">
+${vrow('EiliStore','6 天')}${vrow('StikNES','1 天')}${vrow('LiveContainer','6 天')}</div>
+${foot('免費帳號 App ID 7 天 10 個、profile 7×24 小時。無撤銷入口。')}`,
+'anisette':()=>`<div class="bigtitle">Anisette</div><div style="height:10px"></div>
+<div class="list plain">
+<div class="row"><span class="lab">${ic('cpu')}<span>On-Device Anisette</span></span>
+<button class="sw ${onDevice?'on':''}" onclick="toggleOnDevice(this)"></button></div>
+<button class="row" onclick="toggleMenu('adiMenu')">
+<span class="lab">${ic('sliders')}<span>目前 ADI 後端</span></span>
+<span class="val" id="adiVal">${onDevice?adi+' ⇅':'遠端伺服器'}</span></button>
+${srow('dl','ADI 來源','GitHub',"openPush('adi-source','ADI 來源')")}
+${vrow('Client Info 預設','跟隨 ADI 後端')}
+</div>
+<div class="menu" id="adiMenu" style="top:250px">
+${['Android ADI','macOS ADI','Windows ADI'].map(n=>
+`<button onclick="setAdi('${n}')">${n}（本機）${adi===n?ic('check'):''}</button>`).join('')}
+</div>
+${foot('遠端不在選項列：關閉 On-Device 開關即使用遠端伺服器。')}
+<div style="height:22px"></div>
+<div class="list plain">${srow('trash','Reset adi.pb','','',true)}</div>`,
+'adi-source':()=>`<div class="bigtitle">ADI 來源</div>
+${sec('Library Source')}<div class="list plain">
+<div class="row noicon"><input class="field" placeholder="來源網址（留空用預設）"></div>
+</div>${foot('預設 raw.githubusercontent.com/yongshuai1013/EiliStore/main/adi.json，一個 json 三顆後端。')}
+<button class="btn">從來源重新下載 ADI</button>
+${foot('Android／macOS／Windows 一次下載。Android 函式庫更換後 Reset adi.pb 再登入。')}`,
+'pairing':()=>`<div class="bigtitle">安裝與配對</div><div style="height:10px"></div>
+<div class="list plain">
+${vrow('配對檔','已匯入')}${vrow('通道','10.7.0.1:62078')}
+${vrow('狀態','<span style="color:var(--grn)">Reachable</span>')}
+${vrow('StartSession','成功')}</div>
+${foot('配對檔是唯一根，絕不可重配或覆蓋。探不到先看通道 IP 網段，重連一次。')}`,
+'advanced':()=>`<div class="bigtitle">進階設定</div><div style="height:10px"></div>
+<div class="list plain">
+<div class="row"><span class="lab">${ic('dl')}
+<span>在 App 選單顯示直接 AFC 安裝</span></span>
+<button class="sw ${afc?'on':''}" onclick="toggleAfc(this)"></button></div></div>
+${foot('預設關。開啟後 My Apps 點任一 App，選單多出「直接 AFC 安裝」（用保存的 IPA、不重新簽名）。')}
+${sec('診斷')}<div class="list plain">
+${srow('doc','日誌')}${srow('folder','檔案瀏覽')}
+${srow('trash','Reset adi.pb')}</div>`,
+'about':()=>`<div class="centerico"><span class="ico" style="background:#848ef9">EL</span></div>
+<div class="centername">EiliStore</div><div class="centersub">設計原型 mock</div>
+${sec('關於')}<div class="list plain">
+${vrow('版本','原型')}${vrow('最低系統','iOS 15.0')}
+${vrow('介面','Feather 形狀')}</div>`,
+'refresh-id':()=>`<div class="bigtitle">選擇刷新 App ID</div><div style="height:10px"></div>
+<div class="list plain">
+<button class="row noicon"><span class="lab"><span>com.eili.eilistore</span></span>${ic('check')}</button>
+<button class="row noicon"><span class="lab"><span>com.stik.StikNES</span></span></button>
+<button class="row noicon"><span class="lab"><span>com.kdt.livecontainer</span></span></button>
+</div>`,
+'appearance':()=>`<div class="bigtitle">外觀</div>
+${sec('介面樣式')}<div class="scope" id="styleScope" style="margin-top:0">
+<button onclick="setStyle('system',this)">系統</button>
+<button onclick="setStyle('light',this)">淺色</button>
+<button class="on" onclick="setStyle('dark',this)">深色</button></div>
+${sec('主題色')}<div class="list" style="padding:0">
+<div class="tints" id="tintRow"></div>
+<div class="row noicon" style="min-height:44px;border-top:.5px solid var(--sep)">
+<span class="lab"><span>自訂顏色</span></span>
+<input type="color" value="#848ef9" oninput="setTint('自訂',this.value,null)">
+</div></div>
+${sec('軟體源列樣式')}<div class="list plain">
+<button class="row noicon" onclick="setCellStyle(false,this)">
+<span class="lab"><span>Standard<br><span class="sub">只顯示副標題</span></span></span>
+<span class="cellcheck">${document.body.classList.contains('bigdesc')?'':ic('check')}</span></button>
+<button class="row noicon" onclick="setCellStyle(true,this)">
+<span class="lab"><span>Big Description<br><span class="sub">加上 App 描述</span></span></span>
+<span class="cellcheck">${document.body.classList.contains('bigdesc')?ic('check'):''}</span></button>
+</div>`,
+'icons':()=>`<div class="bigtitle">APP 圖標</div>
+${sec('Main')}<div class="list" id="iconList"></div>
+${foot('點一顆換主畫面圖標（alternate icon），照 SideStore／Feather 的選法。')}`,
+};
+const TINTS=[['Default','#848ef9'],['V2','#B496DC'],['Berry','#ff7a83'],
+['Cool Blue','#4161F1'],['Fuchsia','#FF00FF'],['Protokolle','#4CD964'],
+['Aidoku','#FF2D55'],['Clock','#FF9500'],['Peculiar','#4860e8'],
+['Very Peculiar','#5394F7'],['Emily','#e18aab']];
+let tintName='Default';
+function buildTints(){$('tintRow').innerHTML=TINTS.map(([n,c])=>
+`<button class="tint ${n===tintName?'on':''}" onclick="setTint('${n}','${c}',this)">
+<i style="background:${c}"></i>${n}</button>`).join('')}
+function setTint(n,c,el){tintName=n;document.documentElement.style.setProperty('--accent',c);
+$('themeVal').textContent=n;document.querySelectorAll('.tint')
+.forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on')}
+function setStyle(s,el){document.querySelectorAll('#styleScope button')
+.forEach(x=>x.classList.remove('on'));el.classList.add('on');
+const light=s==='light'||(s==='system'&&matchMedia('(prefers-color-scheme: light)').matches);
+document.body.classList.toggle('light',light)}
+function setCellStyle(big,el){document.body.classList.toggle('bigdesc',big);
+document.querySelectorAll('.cellcheck').forEach(x=>x.innerHTML='');
+el.querySelector('.cellcheck').innerHTML=ic('check')}
+const ICONS=[['Blue','藍紫'],['Teal','青'],['Green','綠'],
+['Orange','橙'],['Pink','粉'],['Purple','紫']];
+let iconName='藍紫';
+function buildIcons(){$('iconList').innerHTML=ICONS.map(([f,n])=>
+`<button class="row" onclick="setIcon('${n}',this)">
+<img class="ico" src="../icon-variants/AppIcon${f}-1024.png" alt="EL ${n}">
+<span class="meta"><span class="name">EL ${n}</span><br>
+<span class="sub">EiliStore</span></span>
+<span class="iconcheck">${n===iconName?ic('check'):''}</span></button>`).join('')}
+function setIcon(n,el){iconName=n;$('iconVal').textContent='EL '+n;
+document.querySelectorAll('.iconcheck').forEach(x=>x.innerHTML='');
+el.querySelector('.iconcheck').innerHTML=ic('check')}
+let pushStack=[];
+function openPush(key,title){pushStack.push({key,title});
+$('backLab').textContent=pushStack.length>1?'返回':
+({sources:'軟體源',library:'資源庫',myapps:'My Apps',settings:'設定'}[curTab]);
+$('pushTitle').textContent=title;
+$('pushBody').innerHTML=PUSH[key](title);
+$('push').classList.add('on');$('push').scrollTop=0;hideMenus();
+if(key==='appearance')buildTints();if(key==='icons')buildIcons()}
+function closePush(){pushStack.pop();
+if(!pushStack.length){$('push').classList.remove('on');return}
+const p=pushStack[pushStack.length-1];pushStack.pop();openPush(p.key,p.title)}
+function toggleOnDevice(el){onDevice=!onDevice;el.classList.toggle('on',onDevice);
+$('adiVal').textContent=onDevice?adi+' ⇅':'遠端伺服器';
+$('adiVal2').textContent=onDevice?adi:'遠端'}
+function setAdi(n){adi=n;$('adiVal').textContent=n+' ⇅';$('adiVal2').textContent=n;
+hideMenus();openPush('anisette','Anisette');pushStack.pop()}
+function toggleAfc(el){afc=!afc;el.classList.toggle('on',afc)}
+</script>
+<script>
+function sheetNav(title,right=''){return `<div class="pnav">
+<button class="back" onclick="closeSheet()">取消</button>
+<div class="ptitle">${title}</div>
+<span style="min-width:44px;text-align:right">${right}</span></div>`}
+const SHEETS={
+'add-source':()=>sheetNav('新增軟體源',
+'<button class="back" style="font-weight:600;opacity:.4">儲存</button>')+`
+${sec('來源網址')}<div class="list plain">
+<div class="row noicon"><input class="field" placeholder="輸入來源網址"
+oninput="this.closest('.sheet').querySelector('.pnav .back:last-child')"></div></div>
+${foot('只支援 AltStore 格式的軟體源。')}
+<div style="height:22px"></div><div class="list plain">
+${srow('dl','匯入','','',false)}${srow('doc','匯出','','',false)}</div>
+${foot('支援匯入 KravaSign／MapleSign 與 ESign 的來源清單。')}
+${sec('精選')}<div class="list">
+${[['Aidoku','#ff375f','讀','https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json'],
+['LiveContainer','#0a84ff','▦','https://raw.githubusercontent.com/LiveContainer/LiveContainer/main/apps.json'],
+['iTorrent','#ff9f0a','T','https://xitrix.github.io/iTorrent/AltStore.json']]
+.map(([n,c,l,u])=>`<div class="row"><span class="ico" style="background:${c}">${l}</span>
+<span class="meta"><span class="name">${n}</span><br><span class="sub">${u}</span></span>
+<button class="pill q" onclick="this.textContent='已加入'">↓ 加入</button></div>`).join('')}
+</div>`,
+'app-info':name=>sheetNav('')+`
+<div class="centerico"><span class="ico" style="background:#848ef9">${name.slice(0,2)}</span></div>
+<div class="centername">${name}</div>
+${sec('資訊')}<div class="list plain">
+${vrow('名稱',name)}${vrow('版本','1.0')}${vrow('識別碼','com.eili.eilistore')}
+${vrow('加入日期','2026-12-17')}${vrow('最低系統','iOS 15.0')}</div>
+${sec('證書')}<div class="list plain">
+<button class="row"><span class="lab">${ic('seal')}<span>Apple Development</span></span>
+<span class="pill g" style="font-size:15px">364 天</span></button></div>
+${sec('Bundle')}<div class="list plain">
+${srow('appbadge','替代圖標')}${srow('archive','Frameworks 與 PlugIns')}</div>
+${sec('執行檔')}<div class="list plain">
+${srow('doc','Dylibs')}${srow('key','Entitlements')}</div>`,
+'signing':name=>sheetNav('簽名安裝')+`
+<div class="centerico"><span class="ico" style="background:#848ef9">${name.slice(0,2)}</span></div>
+<div class="centername">${name}</div>
+<div style="padding:6px 20px"><div class="bar"><i id="signBar"></i></div></div>
+${sec('進度')}<div class="list plain">
+${[['done','註冊裝置 UDID'],['done','註冊 App ID'],['now','取得 Profile'],
+['','簽名'],['','安裝']].map(([s,t])=>
+`<div class="row step ${s}"><span class="dot">${s==='done'?'✓':'•'}</span>
+<span class="lab"><span>${t}</span></span></div>`).join('')}
+</div>${foot('匯入直接簽名安裝，不跳簽名選項頁（學 SideStore）。')}`,
+'refreshing':()=>sheetNav('全部刷新')+`
+<div style="padding:16px 20px 0"><div class="bar"><i style="width:66%"></i></div></div>
+<div class="list plain">
+${[['EiliStore','✓'],['StikNES','✓'],['LiveContainer','…']].map(([n,s])=>
+`<div class="row noicon"><span class="lab"><span>${n}</span></span>
+<span class="val">${s}</span></div>`).join('')}
+</div>${foot('只換 provisioning profile，不重新簽名、不重新安裝。')}`,
+};
+function openSheet(key,arg){$('sheetBody').innerHTML=SHEETS[key](arg);
+$('sheetWrap').classList.add('on');hideMenus()}
+function closeSheet(){$('sheetWrap').classList.remove('on')}
+function directSign(name){openSheet('signing',name);
+let w=20;const t=setInterval(()=>{const b=$('signBar');if(!b){clearInterval(t);return}
+w=Math.min(100,w+16);b.style.width=w+'%';if(w>=100)clearInterval(t)},450)}
+function appMenu(name){$('sheetBody').innerHTML=sheetNav(name)+`
+<div style="height:8px"></div><div class="list plain">
+${srow('info','取得資訊','',`openSheet('app-info','${name}')`,false)}
+${srow('refresh','刷新（只換 Profile）','',"openSheet('refreshing')",false)}
+${srow('pen','重新簽名安裝','',`directSign('${name}')`,false)}
+${afc?srow('dl','直接 AFC 安裝','','',false):''}
+${srow('export','匯出 IPA','','',false)}
+<button class="row"><span class="lab" style="color:var(--red)">
+${ic('trash')}<span>刪除</span></span></button>
+</div>`;$('sheetWrap').classList.add('on')}
+</script></body></html>
