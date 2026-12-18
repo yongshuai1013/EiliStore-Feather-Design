@@ -129,27 +129,36 @@ struct MyAppsView: View {
         let text = inactive ? "ACTIVATE"
             : (app.days.map { "\($0) DAYS" } ?? "EXPIRED")
         let tint = inactive ? Color.gray : app.color
-        return ZStack(alignment: .leading) {
-            Capsule().fill(tint.opacity(0.15))
+        // SideStore PillButton: intrinsic width (min 77x35), never
+        // stretched to fill the row. Progress fill tracks the
+        // pill's own width via GeometryReader in the background.
+        return Group {
             if busy {
-                Capsule().fill(tint.opacity(0.45))
-                    .frame(width: max(35, 77 * frac))
-                    .animation(.linear(duration: 0.15), value: frac)
-            }
-            Group {
-                if busy {
-                    HStack(spacing: 4) {
-                        ProgressView().scaleEffect(0.7)
-                        Text("\(Int(frac * 100))%")
-                            .font(.system(size: 14, weight: .bold))
-                    }
-                } else {
-                    Text(text).font(.system(size: 14, weight: .bold))
-                        .lineLimit(1).fixedSize()
+                HStack(spacing: 4) {
+                    ProgressView().scaleEffect(0.7)
+                    Text("\(Int(frac * 100))%")
+                        .font(.system(size: 14, weight: .bold))
                 }
-            }.frame(maxWidth: .infinity)
+            } else {
+                Text(text).font(.system(size: 14, weight: .bold))
+                    .lineLimit(1).fixedSize()
+            }
         }
+        .padding(.horizontal, 14)
         .frame(minWidth: 77, minHeight: 35)
+        .fixedSize(horizontal: true, vertical: false)
+        .background(
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(tint.opacity(0.15))
+                    if busy {
+                        Capsule().fill(tint.opacity(0.45))
+                            .frame(width: max(35, geo.size.width * frac))
+                            .animation(.linear(duration: 0.15), value: frac)
+                    }
+                }
+            }
+        )
         .foregroundColor(tint)
         .clipShape(Capsule())
     }

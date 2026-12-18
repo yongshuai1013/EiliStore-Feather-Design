@@ -112,24 +112,13 @@ struct LibraryView: View {
         }
     }
     func row(_ app: MockApp) -> some View {
+        // Feather LibraryCellView: one row only — icon, name,
+        // version • bundleID, pill. No source line under the row,
+        // no extra badge row (發現 tab itself means new arrivals).
         Button {
             if app.days != nil { installing = app } else { signing = app }
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                AppRow(app: app) { signing = app }
-                if app.isNew {
-                    Text("新上架").font(.caption.bold())
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8).padding(.vertical, 2)
-                        .background(Color.green).clipShape(Capsule())
-                        .padding(.leading, 71)
-                }
-                if let s = app.source {
-                    Label(s, systemImage: "globe")
-                        .font(.caption).foregroundColor(.secondary)
-                        .padding(.leading, 71)
-                }
-            }
+            AppRow(app: app) { signing = app }
         }.buttonStyle(.plain)
         .contextMenu {
             if app.days != nil {

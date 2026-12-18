@@ -75,6 +75,7 @@ struct Pill: View {
             .lineLimit(1).fixedSize(horizontal: true, vertical: false)
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(bg).clipShape(Capsule())
+            .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -82,7 +83,7 @@ struct AppRow: View {
     @EnvironmentObject var state: AppState
     let app: MockApp; var onSign: (() -> Void)? = nil
     var body: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 18) {
             AppIconView(symbol: app.symbol, color: app.color)
                 .layoutPriority(2)
             VStack(alignment: .leading, spacing: 2) {

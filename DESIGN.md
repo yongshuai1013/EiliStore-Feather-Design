@@ -52,7 +52,7 @@
 - 軟體源分頁圖標：Feather 用 `globe.desk`，iOS 15 無此 SF Symbol，真機空白；
   改 iOS 15 有的 `globe`，形狀同為地球。
 - 資源庫只顯示軟體源獲取的 App（用戶定版）：Signed/Downloaded 兩段，
-  每列標來源；手動匯入與已安裝管理在 My Apps，不進資源庫。
+  列照 Feather LibraryCellView 單列（圖標＋名稱＋版本•bundleID＋膠囊），列下不加來源行；手動匯入與已安裝管理在 My Apps，不進資源庫。
   功能照 Feather：搜尋真的過濾、scope 切換、Edit 多選刪除、檢查更新、
   Signed 點按進 Install 預覽、Downloaded 點 Sign 直接簽名、長按
   Install/Re-sign/Sign/App Info/刪除、空狀態指引去軟體源。
@@ -65,8 +65,14 @@
 - 資源庫搜尋列下只顯示分類標籤（All/Signed/Downloaded＋各軟體源），
   無段標題、無橫幅；點標籤篩選，檢查更新結果改彈窗。
 - 分類標籤定版：全部／應用／遊戲（取代 Signed/Downloaded/來源標籤）。
-- 分類標籤：全部／發現／應用／遊戲；發現＝新上架，列上綠色「新上架」徽章。
+- 分類標籤：全部／發現／應用／遊戲；發現＝只顯示新上架（標籤本身即意，列下不加徽章行）。
 - 續簽 UI 照搬 SideStore 形狀：plain 全寬列（非 inset 卡片）、
   Installed/Inactive 段頭＋Refresh All、Expires in＋tint 膠囊點按刷新。
 - 續簽動畫：點膠囊／Refresh All 時膠囊進度填充＋轉圈＋百分比，
   完成翻回 7 DAYS；Refresh All 逐個依序跑。
+
+- 2026-12-18 真機截圖修正（#9 後）：My Apps 膠囊被 `maxWidth: .infinity`
+  撐成半屏寬，改回 SideStore PillButton 內容寬度（min 77×35、
+  fixedSize，進度填充以 GeometryReader 對膠囊自身寬度）；資源庫列下
+  來源行（globe＋來源名）與「新上架」徽章行整段移除，列高回到
+  Feather 單列形狀，間距 18。
