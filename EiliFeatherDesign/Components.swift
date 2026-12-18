@@ -5,6 +5,7 @@ struct MockApp: Identifiable {
     let symbol: String; let color: Color; var days: Int?
     var team: String = "Sideloaded"
     var source: String? = nil
+    var category: String = "應用"
     var id: String { bundle }
 }
 let signedApps: [MockApp] = [
@@ -23,6 +24,8 @@ let sourceApps: [MockApp] = [
     .init(name: "Feather", version: "1.4.1", bundle: "kh.crysalis.feather", symbol: "leaf.fill", color: .purple, days: 347, source: "Feather"),
     .init(name: "Winston", version: "1.1.5", bundle: "io.cafe.winston", symbol: "message.fill", color: .orange, days: nil, source: "AltStore"),
     .init(name: "Aidoku", version: "0.6.9", bundle: "xyz.skitty.Aidoku", symbol: "book.fill", color: .pink, days: nil, source: "AltStore"),
+    .init(name: "2048", version: "1.0", bundle: "com.example.game2048", symbol: "gamecontroller.fill", color: .green, days: nil, source: "AltStore", category: "遊戲"),
+    .init(name: "Delta", version: "1.6", bundle: "com.rileytestut.Delta", symbol: "gamecontroller.fill", color: .purple, days: 6, source: "AltStore", category: "遊戲"),
 ]
 struct MockSource: Identifiable {
     let name: String; let url: String; let symbol: String; let color: Color

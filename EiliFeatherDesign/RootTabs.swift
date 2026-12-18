@@ -21,7 +21,7 @@ struct RootTabs: View {
 struct LibraryView: View {
     @State private var apps: [MockApp] = sourceApps
     @State private var search = ""
-    @State private var scope = "All"
+    @State private var scope = "全部"
     @State private var signing: MockApp? = nil
     @State private var installing: MockApp? = nil
     @State private var info: MockApp? = nil
@@ -32,9 +32,7 @@ struct LibraryView: View {
 
     var filtered: [MockApp] {
         apps.filter {
-            (scope == "All" || (scope == "Signed" && $0.days != nil)
-                || (scope == "Downloaded" && $0.days == nil)
-                || $0.source == scope)
+            (scope == "全部" || $0.category == scope)
             && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
                 || $0.bundle.localizedCaseInsensitiveContains(search)
                 || ($0.source ?? "").localizedCaseInsensitiveContains(search))
@@ -84,8 +82,7 @@ struct LibraryView: View {
     var scopePicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(["All", "Signed", "Downloaded",
-                         "AltStore", "SideStore", "Feather"], id: \.self) { tag in
+                ForEach(["全部", "應用", "遊戲"], id: \.self) { tag in
                     Button(tag) { scope = tag }
                         .font(.subheadline.bold()).lineLimit(1).fixedSize()
                         .padding(.horizontal, 14).padding(.vertical, 7)

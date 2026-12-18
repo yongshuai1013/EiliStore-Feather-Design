@@ -64,3 +64,4 @@
   Inactive 段＋ACTIVATE；Eili 形狀保留更新橫幅與 App ID 剩餘頁尾。
 - 資源庫搜尋列下只顯示分類標籤（All/Signed/Downloaded＋各軟體源），
   無段標題、無橫幅；點標籤篩選，檢查更新結果改彈窗。
+- 分類標籤定版：全部／應用／遊戲（取代 Signed/Downloaded/來源標籤）。
