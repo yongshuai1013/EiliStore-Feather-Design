@@ -4,7 +4,7 @@ struct RootTabs: View {
     var body: some View {
         TabView {
             SourcesView()
-                .tabItem { Label("軟體源", systemImage: "globe.desk") }
+                .tabItem { Label("軟體源", systemImage: "globe") }
             LibraryView()
                 .tabItem { Label("資源庫", systemImage: "square.grid.2x2") }
             MyAppsView()
@@ -15,49 +15,137 @@ struct RootTabs: View {
     }
 }
 
-// Feather LibraryView: Edit / update+plus menu / search+scope / Signed+Imported
+// Feather LibraryView function shape, but ONLY apps obtained
+// from software sources (user ruling 2026-12-18).
+// Manual imports / installed management live in My Apps.
 struct LibraryView: View {
+    @State private var apps: [MockApp] = sourceApps
     @State private var search = ""
     @State private var scope = "All"
     @State private var signing: MockApp? = nil
+    @State private var installing: MockApp? = nil
+    @State private var info: MockApp? = nil
+    @State private var checking = false
+    @State private var updateNote: String? = nil
+    @State private var selection = Set<String>()
+    @Environment(\.editMode) var editMode
+
+    var filtered: [MockApp] {
+        apps.filter {
+            (scope == "All" || (scope == "Signed") == ($0.days != nil))
+            && (search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)
+                || $0.bundle.localizedCaseInsensitiveContains(search)
+                || ($0.source ?? "").localizedCaseInsensitiveContains(search))
+        }
+    }
+    var signed: [MockApp] { filtered.filter { $0.days != nil } }
+    var downloaded: [MockApp] { filtered.filter { $0.days == nil } }
     var body: some View {
         NavigationView {
-            List {
-                if scope != "Imported" {
-                    Section(header: NBHeader(title: "Signed", count: signedApps.count)) {
-                        ForEach(signedApps) { AppRow(app: $0) }
+            List(selection: $selection) {
+                if let note = updateNote {
+                    Section { Label(note, systemImage: "checkmark.circle")
+                        .font(.subheadline).foregroundColor(.secondary) }
+                }
+                if filtered.isEmpty {
+                    Section {
+                        VStack(spacing: 8) {
+                            Image(systemName: "square.grid.2x2")
+                                .font(.largeTitle).foregroundColor(.secondary)
+                            Text("尚無從軟體源獲取的 App")
+                                .foregroundColor(.secondary)
+                            Text("到「軟體源」取得 App 後會出現在這裡")
+                                .font(.subheadline).foregroundColor(.secondary)
+                        }.frame(maxWidth: .infinity).padding(.vertical, 24)
                     }
                 }
-                if scope != "Signed" {
-                    Section(header: NBHeader(title: "Imported", count: importedApps.count)) {
-                        ForEach(importedApps) { app in
-                            AppRow(app: app) { signing = app }
-                        }
+                if scope != "Downloaded" && !signed.isEmpty {
+                    Section(header: NBHeader(title: "Signed", count: signed.count)) {
+                        ForEach(signed) { app in row(app) }
+                            .onDelete { delete(signed, $0) }
+                    }
+                }
+                if scope != "Signed" && !downloaded.isEmpty {
+                    Section(header: NBHeader(title: "Downloaded", count: downloaded.count)) {
+                        ForEach(downloaded) { app in row(app) }
+                            .onDelete { delete(downloaded, $0) }
                     }
                 }
             }
             .listStyle(.insetGrouped)
             .navigationTitle("Library")
             .searchable(text: $search, prompt: "Search")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) { EditButton() }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack(spacing: 16) {
-                        Button { } label: { Image(systemName: "arrow.clockwise") }
-                        Menu {
-                            Button("從檔案匯入", systemImage: "folder") { }
-                            Button("從 URL 匯入", systemImage: "link") { }
-                        } label: { Image(systemName: "plus") }
-                    }
+            .toolbar { toolbar }
+            .safeAreaInset(edge: .top) { scopePicker }
+            .sheet(item: $signing) { app in
+                SigningView(appName: app.name) { markSigned(app) }
+            }
+            .sheet(item: $installing) { InstallPreviewView(app: $0) }
+            .sheet(item: $info) { AppInfoView(app: $0) }
+        }.navigationViewStyle(.stack)
+    }
+    var scopePicker: some View {
+        Picker("Scope", selection: $scope) {
+            Text("All").tag("All"); Text("Signed").tag("Signed")
+            Text("Downloaded").tag("Downloaded")
+        }.pickerStyle(.segmented)
+            .padding(.horizontal).padding(.vertical, 6)
+            .background(Color(UIColor.systemGroupedBackground))
+    }
+    @ToolbarContentBuilder var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) { EditButton() }
+        ToolbarItem(placement: .navigationBarTrailing) {
+            if editMode?.wrappedValue == .active && !selection.isEmpty {
+                Button("刪除 \(selection.count)", role: .destructive) {
+                    apps.removeAll { selection.contains($0.id) }
+                    selection.removeAll()
+                }
+            } else {
+                Button { checkUpdates() } label: {
+                    if checking { ProgressView() }
+                    else { Image(systemName: "arrow.clockwise") }
+                }.disabled(checking)
+            }
+        }
+    }
+    func row(_ app: MockApp) -> some View {
+        Button {
+            if app.days != nil { installing = app } else { signing = app }
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                AppRow(app: app) { signing = app }
+                if let s = app.source {
+                    Label(s, systemImage: "globe")
+                        .font(.caption).foregroundColor(.secondary)
+                        .padding(.leading, 71)
                 }
             }
-            .safeAreaInset(edge: .top) {
-                Picker("Scope", selection: $scope) {
-                    Text("All").tag("All"); Text("Signed").tag("Signed")
-                    Text("Imported").tag("Imported")
-                }.pickerStyle(.segmented).padding(.horizontal)
+        }.buttonStyle(.plain)
+        .contextMenu {
+            if app.days != nil {
+                Button("Install", systemImage: "square.and.arrow.down") { installing = app }
+                Button("Re-sign", systemImage: "signature") { signing = app }
+            } else {
+                Button("Sign", systemImage: "signature") { signing = app }
             }
-            .sheet(item: $signing) { SigningView(appName: $0.name) }
-        }.navigationViewStyle(.stack)
+            Button("App Info", systemImage: "info.circle") { info = app }
+            Button("刪除", systemImage: "trash", role: .destructive) {
+                apps.removeAll { $0.id == app.id }
+            }
+        }
+    }
+    func delete(_ list: [MockApp], _ offsets: IndexSet) {
+        let ids = offsets.map { list[$0].id }
+        apps.removeAll { ids.contains($0.id) }
+    }
+    func markSigned(_ app: MockApp) {
+        if let i = apps.firstIndex(where: { $0.id == app.id }) { apps[i].days = 7 }
+    }
+    func checkUpdates() {
+        checking = true; updateNote = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            checking = false
+            updateNote = "已檢查軟體源更新：沒有可用更新"
+        }
     }
 }

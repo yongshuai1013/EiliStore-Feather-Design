@@ -21,9 +21,10 @@ struct SourcesView: View {
                             HStack(spacing: 18) {
                                 AppIconView(symbol: source.symbol, color: source.color)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(source.name)
+                                    Text(source.name).lineLimit(1)
                                     Text(source.url).font(.subheadline)
                                         .foregroundColor(.secondary).lineLimit(1)
+                                        .truncationMode(.middle)
                                 }
                             }.padding(.vertical, 4)
                         }
@@ -102,7 +103,7 @@ struct SourceDetailView: View {
                                 .offset(x: -4, y: 4)
                         }
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(app.name)
+                            Text(app.name).lineLimit(1)
                             Text(state.sourceStyle == "Big Description"
                                  ? "\(app.version) • \(app.bundle) — 詳細描述"
                                  : "\(app.version) • \(app.bundle)")

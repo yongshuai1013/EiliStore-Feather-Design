@@ -46,3 +46,19 @@
 - `icon-variants/` — EL 圖標六色
 
 定版後搬移順序（未批准前不動 eili）：token → 資源庫 → My Apps → 設定 → 軟體源。
+
+## 2026-12-18 真機回報修正（Build #3 後）
+
+- 軟體源分頁圖標：Feather 用 `globe.desk`，iOS 15 無此 SF Symbol，真機空白；
+  改 iOS 15 有的 `globe`，形狀同為地球。
+- 資源庫只顯示軟體源獲取的 App（用戶定版）：Signed/Downloaded 兩段，
+  每列標來源；手動匯入與已安裝管理在 My Apps，不進資源庫。
+  功能照 Feather：搜尋真的過濾、scope 切換、Edit 多選刪除、檢查更新、
+  Signed 點按進 Install 預覽、Downloaded 點 Sign 直接簽名、長按
+  Install/Re-sign/Sign/App Info/刪除、空狀態指引去軟體源。
+- 列排版：名稱單行截斷、膠囊 `fixedSize` 不換行（修 LiveContainer 斷字、
+  347 days 膠囊撐成圓球）。
+- My Apps（續簽）照 SideStore 源碼：Installed 24pt 粗體段頭＋右側
+  Refresh All 文字鈕、列＝圖標 60＋名稱＋Sideloaded 副標＋
+  「Expires in」＋tint 膠囊（min 77×35、`N DAYS`，點膠囊刷新該 App）、
+  Inactive 段＋ACTIVATE；Eili 形狀保留更新橫幅與 App ID 剩餘頁尾。
