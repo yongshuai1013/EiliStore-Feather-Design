@@ -68,3 +68,5 @@
 - 分類標籤：全部／發現／應用／遊戲；發現＝新上架，列上綠色「新上架」徽章。
 - 續簽 UI 照搬 SideStore 形狀：plain 全寬列（非 inset 卡片）、
   Installed/Inactive 段頭＋Refresh All、Expires in＋tint 膠囊點按刷新。
+- 續簽動畫：點膠囊／Refresh All 時膠囊進度填充＋轉圈＋百分比，
+  完成翻回 7 DAYS；Refresh All 逐個依序跑。

@@ -12,6 +12,7 @@ struct MyAppsView: View {
     @State private var signing: MockApp? = nil
     @State private var refreshing = Set<String>()
     @State private var refreshingAll = false
+    @State private var progress: [String: Double] = [:]
 
     var needing: Int { apps.filter { ($0.days ?? 99) <= 7 }.count }
     var body: some View {
@@ -124,38 +125,61 @@ struct MyAppsView: View {
     }
     func pillLabel(_ app: MockApp, inactive: Bool) -> some View {
         let busy = refreshing.contains(app.id)
+        let frac = progress[app.id] ?? 0
         let text = inactive ? "ACTIVATE"
             : (app.days.map { "\($0) DAYS" } ?? "EXPIRED")
-        return Group {
-            if busy { ProgressView() }
-            else {
-                Text(text).font(.system(size: 14, weight: .bold))
-                    .lineLimit(1).fixedSize()
+        let tint = inactive ? Color.gray : app.color
+        return ZStack(alignment: .leading) {
+            Capsule().fill(tint.opacity(0.15))
+            if busy {
+                Capsule().fill(tint.opacity(0.45))
+                    .frame(width: max(35, 77 * frac))
+                    .animation(.linear(duration: 0.15), value: frac)
             }
+            Group {
+                if busy {
+                    HStack(spacing: 4) {
+                        ProgressView().scaleEffect(0.7)
+                        Text("\(Int(frac * 100))%")
+                            .font(.system(size: 14, weight: .bold))
+                    }
+                } else {
+                    Text(text).font(.system(size: 14, weight: .bold))
+                        .lineLimit(1).fixedSize()
+                }
+            }.frame(maxWidth: .infinity)
         }
         .frame(minWidth: 77, minHeight: 35)
-        .foregroundColor(inactive ? .gray : app.color)
-        .background((inactive ? Color.gray : app.color).opacity(0.15))
+        .foregroundColor(tint)
         .clipShape(Capsule())
     }
     func refresh(_ app: MockApp) {
-        refreshing.insert(app.id)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            finishRefresh(app)
+        guard !refreshing.contains(app.id) else { return }
+        refreshing.insert(app.id); progress[app.id] = 0
+        for step in 1...10 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(step) * 0.18) {
+                withAnimation { progress[app.id] = Double(step) / 10 }
+                if step == 10 { finishRefresh(app) }
+            }
         }
     }
     func finishRefresh(_ app: MockApp) {
-        refreshing.remove(app.id)
+        refreshing.remove(app.id); progress[app.id] = nil
         if let i = apps.firstIndex(where: { $0.id == app.id }) {
             apps[i].days = 7
         }
     }
     func refreshAll() {
         refreshingAll = true
-        refreshing = Set(apps.map { $0.id })
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-            refreshingAll = false; refreshing.removeAll()
-            for i in apps.indices { apps[i].days = 7 }
+        for (i, app) in apps.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 1.9) {
+                refresh(app)
+                if i == apps.count - 1 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        refreshingAll = false
+                    }
+                }
+            }
         }
     }
     func activate(_ app: MockApp) {
